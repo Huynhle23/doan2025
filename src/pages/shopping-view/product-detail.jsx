@@ -11,8 +11,9 @@ import {
 } from "@/store/shop/products-slice";
 import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
 import { addReview, getReviews } from "@/store/shop/review-slice";
-import ShoppingProductTile from "@/components/shopping-view/product-tile";
+
 import { toast } from "react-toastify";
+import ShoppingProductTile from "@/components/shopping-view/product-tile";
 
 const { TextArea } = Input;
 
@@ -21,7 +22,7 @@ function ProductDetail() {
 
   useEffect(() => {
     const checkScreenSize = () => {
-      setIsMobile(window.innerWidth <= 768); // 768px là breakpoint cho mobile
+      setIsMobile(window.innerWidth <= 768);
     };
 
     checkScreenSize();
@@ -30,6 +31,7 @@ function ProductDetail() {
 
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
+
   const settings = {
     dots: false,
     infinite: false,
@@ -37,18 +39,23 @@ function ProductDetail() {
     slidesToShow: isMobile ? 1 : 4,
     slidesToScroll: isMobile ? 1 : 4,
   };
+
   const { id } = useParams();
   const dispatch = useDispatch();
 
   const { user } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.shopCart);
   const { reviews } = useSelector((state) => state.shopReview);
-  const { productDetails } = useSelector((state) => state.shopProducts);
+  const { productDetails, productList } = useSelector(
+    (state) => state.shopProducts
+  );
+
   const [rating, setRating] = useState(0);
   const [reviewMsg, setReviewMsg] = useState("");
   const [mainImage, setMainImage] = useState("");
 
-  const { productList } = useSelector((state) => state.shopProducts);
+  const [selectedCapacity, setSelectedCapacity] = useState("");
+  const [selectedColor, setSelectedColor] = useState(""); // ✅ NEW
 
   useEffect(() => {
     if (id) dispatch(fetchProductDetails(id));
@@ -59,6 +66,10 @@ function ProductDetail() {
     if (productDetails?._id) {
       dispatch(getReviews(productDetails._id));
       setMainImage(productDetails?.images?.[0]);
+
+      // ✅ Reset màu & dung lượng mỗi khi đổi sản phẩm
+      setSelectedCapacity("");
+      setSelectedColor("");
     }
   }, [productDetails]);
 
@@ -68,9 +79,23 @@ function ProductDetail() {
       : productDetails?.averageReview || 0;
 
   const handleAddToCart = () => {
+    if (!selectedCapacity && productDetails.capacities?.length > 0) {
+      toast.error("Vui lòng chọn dung lượng trước khi thêm vào giỏ hàng!");
+      return;
+    }
+
+    if (!selectedColor && productDetails.colors?.length > 0) {
+      toast.error("Vui lòng chọn màu trước khi thêm vào giỏ hàng!");
+      return;
+    }
+
     const currentItems = cartItems.items || [];
+
     const existing = currentItems.find(
-      (item) => item.productId === productDetails?._id
+      (item) =>
+        item.productId === productDetails?._id &&
+        item.capacity === selectedCapacity &&
+        item.color === selectedColor // ✅ kiểm tra stock theo màu
     );
 
     if (existing && existing.quantity + 1 > productDetails.totalStock) {
@@ -84,6 +109,8 @@ function ProductDetail() {
       addToCart({
         userId: user?.id,
         productId: productDetails._id,
+        capacity: selectedCapacity,
+        color: selectedColor, // ✅ gửi màu
         quantity: 1,
       })
     ).then((res) => {
@@ -145,8 +172,10 @@ function ProductDetail() {
           {productDetails?.title}
         </h1>
       </div>
+
       <div className=" grid grid-cols-1 lg:grid-cols-2 gap-10">
         <div>
+          {/* Ảnh chính */}
           <div className="relative p-14 border rounded-2xl overflow-hidden group">
             <img
               src={mainImage}
@@ -155,7 +184,7 @@ function ProductDetail() {
             />
           </div>
 
-          {/* Thumbnails */}
+          {/* Thumbnail */}
           <div className="flex gap-3 mt-4 justify-center">
             {productDetails?.images?.map((img, i) => (
               <div
@@ -175,11 +204,12 @@ function ProductDetail() {
           </div>
         </div>
 
-        {/* INFO SECTION */}
+        {/* Thông tin */}
         <div>
           <h1 className="text-3xl font-bold mb-3">{productDetails?.title}</h1>
           <p className="text-gray-500 mb-4">{productDetails?.description}</p>
 
+          {/* Rating */}
           <div className="flex items-center mb-4">
             <Rate allowHalf value={averageReview} disabled />
             <span className="ml-2 text-gray-500">
@@ -187,6 +217,7 @@ function ProductDetail() {
             </span>
           </div>
 
+          {/* Giá */}
           <div className="flex items-baseline gap-3 mb-6">
             <span
               className={`text-3xl font-semibold ${
@@ -204,20 +235,68 @@ function ProductDetail() {
             )}
           </div>
 
+          {/* Dung lượng */}
+          <p className="mb-3 text-gray-600">
+            Dung lượng:{" "}
+            <span className="font-medium">
+              {productDetails?.capacities?.length > 0
+                ? productDetails.capacities.map((cap, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setSelectedCapacity(cap)}
+                      className={`mr-2 px-3 py-1 rounded-xl border transition
+                      ${
+                        selectedCapacity === cap
+                          ? "bg-blue-500 text-white border-blue-500"
+                          : "bg-gray-100 border-gray-300 hover:bg-gray-200"
+                      }`}
+                    >
+                      {cap}
+                    </button>
+                  ))
+                : "Không hỗ trợ"}
+            </span>
+          </p>
+
+          {/* ✅ MÀU SẮC – NEW */}
+          <p className="mb-3 text-gray-600">
+            Màu sắc:{" "}
+            <span className="font-medium">
+              {productDetails?.colors?.length > 0
+                ? productDetails.colors.map((color, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setSelectedColor(color)}
+                      className={`mr-2 px-3 py-1 rounded-xl border transition
+                      ${
+                        selectedColor === color
+                          ? "bg-blue-500 text-white border-blue-500"
+                          : "bg-gray-100 border-gray-300 hover:bg-gray-200"
+                      }`}
+                    >
+                      {color}
+                    </button>
+                  ))
+                : "Không có màu"}
+            </span>
+          </p>
+
+          {/* Loại khác */}
           <p className="mb-3 text-gray-600">
             Danh mục:{" "}
-            <span className="font-medium">{productDetails?.category}</span>
+            <span className="font-medium">{productDetails.category}</span>
           </p>
           <p className="mb-3 text-gray-600">
             Thương hiệu:{" "}
-            <span className="font-medium">{productDetails?.brand}</span>
+            <span className="font-medium">{productDetails.brand}</span>
           </p>
           <p className="mb-6 text-gray-600">
             Tồn kho:{" "}
-            <span className="font-medium">{productDetails?.totalStock}</span>
+            <span className="font-medium">{productDetails.totalStock}</span>
           </p>
 
-          {productDetails?.totalStock > 0 ? (
+          {/* Add to cart */}
+          {productDetails.totalStock > 0 ? (
             <Button
               type="primary"
               className="!rounded-xl w-full h-12 text-lg"
@@ -235,12 +314,12 @@ function ProductDetail() {
           )}
         </div>
 
-        {/* REVIEW SECTION */}
+        {/* ĐÁNH GIÁ */}
         <div className="lg:col-span-2 mt-12">
           <Divider>Đánh giá sản phẩm</Divider>
 
           <div className="flex flex-col gap-6 max-h-[500px] overflow-y-auto">
-            {reviews && reviews.length > 0 ? (
+            {reviews?.length > 0 ? (
               reviews.map((r, i) => (
                 <div key={i} className="flex items-start gap-4">
                   <Avatar size="large" icon={<UserOutlined />} />
@@ -256,7 +335,6 @@ function ProductDetail() {
             )}
           </div>
 
-          {/* WRITE REVIEW */}
           <div className="mt-10 border-t pt-6">
             <h3 className="text-xl font-semibold mb-3">
               Viết đánh giá của bạn
@@ -280,25 +358,25 @@ function ProductDetail() {
           </div>
         </div>
 
+        {/* SẢN PHẨM TƯƠNG TỰ */}
         <div className="lg:col-span-2 mt-12">
           <Divider>Sản phẩm tương tự</Divider>
-          <Slider {...settings}>
-            {filteredProducts && filteredProducts.length > 0
-              ? filteredProducts
-                  .slice(0, 8)
-                  .map((productItem) => (
-                    <ShoppingProductTile
-                      key={productItem._id}
-                      handleGetProductDetails={handleGetProductDetails}
-                      product={productItem}
-                      handleAddtoCart={handleAddToCart}
-                    />
-                  ))
-              : "Không có sản phẩm tương tự nào."}
-          </Slider>
+
+          {filteredProducts.length > 0 ? (
+            <Slider {...settings}>
+              {filteredProducts.map((productItem) => (
+                <ShoppingProductTile
+                  key={productItem._id}
+                  handleGetProductDetails={handleGetProductDetails}
+                  product={productItem}
+                />
+              ))}
+            </Slider>
+          ) : (
+            "Không có sản phẩm nào"
+          )}
         </div>
       </div>
-      {/* IMAGE SECTION */}
     </div>
   );
 }

@@ -31,6 +31,8 @@ const initialFormData = {
   salePrice: "",
   totalStock: "",
   averageReview: 0,
+  capacities: [],
+  colors: [],
 };
 
 function AdminProducts() {
@@ -221,9 +223,23 @@ function AdminProducts() {
                 />
               </Form.Item>
 
-              <Form.Item label="Giá khuyến mãi" name="salePrice">
+              <Form.Item
+                label="Giá khuyến mãi"
+                name="salePrice"
+                rules={[
+                  {
+                    validator: (_, value) => {
+                      if (value === undefined || value === null || value >= 0) {
+                        return Promise.resolve();
+                      }
+                      return Promise.reject(
+                        new Error("Giá khuyến mãi phải là số không âm")
+                      );
+                    },
+                  },
+                ]}
+              >
                 <InputNumber
-                  min={0}
                   className="w-full"
                   placeholder="Nhập giá khuyến mãi (nếu có)"
                 />
@@ -241,6 +257,42 @@ function AdminProducts() {
                   className="w-full"
                   placeholder="Nhập tổng số lượng tồn kho"
                 />
+              </Form.Item>
+              <Form.Item label="Dung lượng" name="capacities">
+                <Select
+                  mode="multiple"
+                  placeholder="Chọn dung lượng"
+                  getPopupContainer={(triggerNode) => triggerNode.parentNode}
+                >
+                  <Select.Option value="64GB">64GB</Select.Option>
+                  <Select.Option value="128GB">128GB</Select.Option>
+                  <Select.Option value="256GB">256GB</Select.Option>
+                  <Select.Option value="512GB">512GB</Select.Option>
+                  <Select.Option value="1TB">1TB</Select.Option>
+                  <Select.Option value="KO">KO</Select.Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                label="Màu sắc"
+                name="colors"
+                rules={[
+                  { required: true, message: "Vui lòng chọn ít nhất 1 màu!" },
+                ]}
+              >
+                <Select
+                  mode="multiple"
+                  placeholder="Chọn màu"
+                  getPopupContainer={(triggerNode) => triggerNode.parentNode}
+                >
+                  <Select.Option value="Black">Đen</Select.Option>
+                  <Select.Option value="White">Trắng</Select.Option>
+                  <Select.Option value="Blue">Xanh</Select.Option>
+                  <Select.Option value="Red">Đỏ</Select.Option>
+                  <Select.Option value="Gold">Vàng</Select.Option>
+                  <Select.Option value="Silver">Bạc</Select.Option>
+                  <Select.Option value="Green">Xanh lá</Select.Option>
+                </Select>
               </Form.Item>
 
               <Form.Item>

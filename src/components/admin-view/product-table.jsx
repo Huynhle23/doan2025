@@ -88,6 +88,34 @@ function AdminProductTable({
       render: (totalStock) => <strong>{totalStock}</strong>,
     },
     {
+      title: "Dung lượng",
+      dataIndex: "capacities",
+      key: "capacities",
+      render: (capacities) =>
+        capacities && capacities.length > 0
+          ? capacities.map((cap, idx) => (
+              <span key={idx} className="mr-2 px-2 py-1 bg-gray-100 rounded">
+                {cap}
+              </span>
+            ))
+          : "—",
+    },
+
+    {
+      title: "Màu sắc",
+      dataIndex: "colors",
+      key: "colors",
+      render: (colors) =>
+        colors && colors.length > 0
+          ? colors.map((c, i) => (
+              <Tag color="blue" key={i} className="mr-1">
+                {c}
+              </Tag>
+            ))
+          : "—",
+    },
+
+    {
       title: "Hành động",
       key: "action",
       render: (_, record) => (
