@@ -95,7 +95,7 @@ const ShoppingHome = () => {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8080/api/admin/sales")
+      .get("https://svdoanstore.vercel.app/api/admin/sales")
       .then((res) => setSales(res.data));
   }, []);
 
@@ -204,7 +204,7 @@ const ShoppingHome = () => {
   }, [dispatch]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-red-500 pb-44">
+    <div className="flex flex-col min-h-screen  pb-44">
       <div className="relative w-full h-full md:h-[450px]">
         <Slider {...settingsBanner}>
           {filteredImages && filteredImages.length > 0 ? (

@@ -33,13 +33,13 @@ export default function SaleForm({ editId }) {
     try {
       if (editId) {
         await axios.put(
-          `http://localhost:8080/api/admin/sales/${editId}`,
+          `https://svdoanstore.vercel.app/api/admin/sales/${editId}`,
           body
         );
         message.success("Cập nhật chương trình giảm giá thành công!");
       } else {
         const res = await axios.post(
-          "http://localhost:8080/api/admin/sales",
+          "https://svdoanstore.vercel.app/api/admin/sales",
           body
         );
         message.success(

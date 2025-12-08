@@ -34,7 +34,7 @@ function AdminOrderDetailsView({ cancel, orderDetails }) {
 
         try {
           await axios.post(
-            "http://localhost:8080/api/email/send-mail-order-status",
+            "https://svdoanstore.vercel.app/api/email/send-mail-order-status",
             {
               idUser: orderDetails?.userId,
               orderStatus: status,
@@ -66,6 +66,7 @@ function AdminOrderDetailsView({ cancel, orderDetails }) {
           <p className="font-medium">Giá</p>
           <Label>${orderDetails?.totalAmount}</Label>
         </div>
+
         <div className="flex mt-2 items-center justify-between">
           <p className="font-medium">Hình thức thanh toán</p>
           <Label>{orderDetails?.paymentMethod}</Label>

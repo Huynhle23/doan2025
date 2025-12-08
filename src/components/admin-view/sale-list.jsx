@@ -7,12 +7,12 @@ export default function SaleList() {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8080/api/admin/sales")
+      .get("https://svdoanstore.vercel.app/api/admin/sales")
       .then((res) => setSales(res.data));
   }, []);
 
   const deleteSale = async (id) => {
-    await axios.delete(`http://localhost:8080/api/admin/sales/${id}`);
+    await axios.delete(`https://svdoanstore.vercel.app/api/admin/sales/${id}`);
     setSales((prev) => prev.filter((s) => s._id !== id));
   };
 

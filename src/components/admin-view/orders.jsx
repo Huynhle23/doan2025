@@ -82,11 +82,17 @@ function AdminOrdersView() {
         <div className="flex gap-2">
           <Button
             type="primary"
+            disabled={record.orderStatus === "delivered"}
             onClick={() => handleFetchOrderDetails(record._id)}
           >
             Xem chi tiết
           </Button>
-          <Button danger onClick={() => handleDeleteOrder(record._id)}>
+
+          <Button
+            disabled={record.orderStatus === "delivered"}
+            danger
+            onClick={() => handleDeleteOrder(record._id)}
+          >
             Xóa
           </Button>
         </div>

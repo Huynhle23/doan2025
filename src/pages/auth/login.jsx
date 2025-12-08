@@ -28,10 +28,13 @@ function AuthLogin() {
         toast.success("Đăng nhập thành công!");
 
         try {
-          await axios.post("http://localhost:8080/api/email/send-mail-login", {
-            email: data?.payload?.user?.email,
-            name: data?.payload?.user?.userName,
-          });
+          await axios.post(
+            "https://svdoanstore.vercel.app/api/email/send-mail-login",
+            {
+              email: data?.payload?.user?.email,
+              name: data?.payload?.user?.userName,
+            }
+          );
         } catch (error) {
           console.error("Lỗi gửi mail:", error);
           toast.warning(
@@ -47,9 +50,12 @@ function AuthLogin() {
   const handleSendOTP = async (values) => {
     setLoading(true);
     try {
-      await axios.post("http://localhost:8080/api/auth/forgot-password", {
-        email: values.email,
-      });
+      await axios.post(
+        "https://svdoanstore.vercel.app/api/auth/forgot-password",
+        {
+          email: values.email,
+        }
+      );
       message.success("Đã gửi mã OTP đến email của bạn!");
       setEmailForgot(values.email);
       setIsForgotModalOpen(false);
@@ -64,11 +70,14 @@ function AuthLogin() {
   const handleResetPassword = async (values) => {
     setLoading(true);
     try {
-      await axios.post("http://localhost:8080/api/auth/reset-password", {
-        email: emailForgot,
-        otp: values.otp,
-        newPassword: values.newPassword,
-      });
+      await axios.post(
+        "https://svdoanstore.vercel.app/api/auth/reset-password",
+        {
+          email: emailForgot,
+          otp: values.otp,
+          newPassword: values.newPassword,
+        }
+      );
       message.success("Đặt lại mật khẩu thành công!");
       setIsResetModalOpen(false);
     } catch (err) {

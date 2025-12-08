@@ -51,6 +51,7 @@ function ShoppingOrders() {
               <TableHead>Ngày đặt</TableHead>
               <TableHead>Trạng thái</TableHead>
               <TableHead>Giá</TableHead>
+
               <TableHead>
                 <span className="sr-only">Chi tiết</span>
               </TableHead>

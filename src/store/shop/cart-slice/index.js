@@ -10,7 +10,7 @@ export const addToCart = createAsyncThunk(
   "cart/addToCart",
   async ({ userId, productId, quantity, capacity }) => {
     const response = await axios.post(
-      "http://localhost:8080/api/shop/cart/add",
+      "https://svdoanstore.vercel.app/api/shop/cart/add",
       {
         userId,
         productId,
@@ -27,7 +27,7 @@ export const fetchCartItems = createAsyncThunk(
   "cart/fetchCartItems",
   async (userId) => {
     const response = await axios.get(
-      `http://localhost:8080/api/shop/cart/get/${userId}`
+      `https://svdoanstore.vercel.app/api/shop/cart/get/${userId}`
     );
 
     return response.data;
@@ -38,7 +38,7 @@ export const deleteCartItem = createAsyncThunk(
   "cart/deleteCartItem",
   async ({ userId, productId, capacity }) => {
     const response = await axios.delete(
-      `http://localhost:8080/api/shop/cart/${userId}/${productId}/${capacity}`
+      `https://svdoanstore.vercel.app/api/shop/cart/${userId}/${productId}/${capacity}`
     );
 
     return response.data;
@@ -49,7 +49,7 @@ export const updateCartQuantity = createAsyncThunk(
   "cart/updateCartQuantity",
   async ({ userId, productId, quantity, capacity }) => {
     const response = await axios.put(
-      "http://localhost:8080/api/shop/cart/update-cart",
+      "https://svdoanstore.vercel.app/api/shop/cart/update-cart",
       {
         userId,
         productId,

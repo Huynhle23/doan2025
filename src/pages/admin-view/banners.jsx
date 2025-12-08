@@ -54,7 +54,9 @@ function AdminBanners() {
   };
 
   const handleDeleteFeatureImage = async (id) => {
-    await axios.delete(`http://localhost:8080/api/common/feature/delete/${id}`);
+    await axios.delete(
+      `https://svdoanstore.vercel.app/api/common/feature/delete/${id}`
+    );
     dispatch(getFeatureImages());
     message.success("Đã xóa banner!");
   };

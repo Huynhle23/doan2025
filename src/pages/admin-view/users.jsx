@@ -14,7 +14,7 @@ const AdminUsers = () => {
 
   const handleDeleteUser = (userId) => {
     const res = axios.delete(
-      `http://localhost:8080/api/admin/users/delete/${userId}`
+      `https://svdoanstore.vercel.app/api/admin/users/delete/${userId}`
     );
     res
       .then(() => {

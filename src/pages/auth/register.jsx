@@ -25,7 +25,7 @@ function AuthRegister() {
 
         try {
           await axios.post(
-            "http://localhost:8080/api/email/send-mail-register",
+            "https://svdoanstore.vercel.app/api/email/send-mail-register",
             {
               email: data?.meta?.arg?.email,
               name: data?.meta?.arg?.userName,
